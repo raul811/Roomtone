@@ -22,7 +22,7 @@ from .manager import Roomtone
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = ["switch", "button"]
 CARD_URL = f"/{DOMAIN}_static/roomtone-card.js"
-CARD_VERSION = "2.0.0"
+CARD_VERSION = "1.0.0"
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 SET_VOLUME_SCHEMA = vol.Schema(

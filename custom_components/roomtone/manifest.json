@@ -1,11 +1,11 @@
 {
   "domain": "roomtone",
   "name": "Roomtone",
-  "version": "2.2.1",
-  "documentation": "https://github.com/YOUR-USERNAME/ha-roomtone",
-  "issue_tracker": "https://github.com/YOUR-USERNAME/ha-roomtone/issues",
+  "version": "1.0.0",
+  "documentation": "https://github.com/raul811/Roomtone",
+  "issue_tracker": "https://github.com/raul811/Roomtone/issues",
   "codeowners": [
-    "@YOUR-USERNAME"
+    "@raul811"
   ],
   "config_flow": true,
   "iot_class": "calculated",

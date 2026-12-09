@@ -12,6 +12,23 @@
 
 Roomtone sets the volume of your media players on a schedule, starts **playlists and radio stations from Music Assistant**, keeps rooms quiet at night, and gives you a dashboard card to control it all. Everything is set up in the Home Assistant UI, no YAML needed.
 
+## Install in one tap
+
+<div align="center">
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=raul811&repository=Roomtone&category=integration">
+    <img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open in HACS">
+  </a>
+  <a href="https://my.home-assistant.io/redirect/config_flow_start/?domain=roomtone">
+    <img src="https://my.home-assistant.io/badges/config_flow_start.svg" alt="Add Integration">
+  </a>
+</div>
+
+1. Tap **Open in HACS**. It adds the Roomtone repository to HACS on your Home Assistant, ready to download.
+2. In HACS tap **Download**, then **restart Home Assistant**.
+3. Tap **Add Integration** to start the Roomtone setup.
+
+> The buttons use [My Home Assistant](https://my.home-assistant.io). The first time, you enter the address of your Home Assistant (for example `http://homeassistant.local:8123`). HACS must already be installed. If a button does not work, use the manual steps in [Installation](#installation).
+
 ## Contents
 
 - [Features](#features)
@@ -32,38 +49,46 @@ Roomtone sets the volume of your media players on a schedule, starts **playlists
 ## Features
 
 - **Schedules**: unlimited, each with its own time, days of the week, players and action (set volume, play music or stop)
+- **Quick day selection**: every day, weekdays, weekend, or pick days one by one
 - **Different volumes by time and day**: one schedule per combination, e.g. 25% weekday mornings and 35% weekend mornings
 - **Music Assistant playback**: playlists, radio stations, albums, tracks or artists, by name or URI
 - **Random pick**: list several playlists or stations and play a different one each time
 - **Only if nobody is playing**: skip players that are already playing, so you never interrupt music someone started
 - **Auto-stop timer**: play for a set time (e.g. 60 minutes), then stop
+- **Playing never changes the volume** unless you ask it to
 - **Quiet hours**: a maximum volume per room and time window, e.g. never above 30% from 22:00 to 07:00, enforced even if someone turns the volume up by hand
 - **Night mode**: one switch lowers every room to a night volume and restores the old volumes when switched off
 - **Fade**: ramp volume smoothly over a number of seconds
 - **Dashboard card** with night mode, all schedules and quiet hours, each with a toggle and a run-now button
-- Every schedule and quiet-hours rule has an **on/off switch**, and every schedule has a **run now button** (disabled by default), all grouped under one Roomtone device
+- **On/off switches** for every schedule and quiet-hours rule, named **Volume <name>** and **Media <name>**
+- **Run buttons** to trigger any schedule's action on demand (disabled by default)
 
 ## Requirements
 
 - Home Assistant **2024.11.0** or newer
+- [HACS](https://hacs.xyz) (for the one-tap install; manual install works without it)
 - At least one `media_player` entity that supports volume control (Sonos, Google Cast, Music Assistant players, AV receivers, etc.)
 - The **[Music Assistant](https://www.home-assistant.io/integrations/music_assistant/)** integration, only for playback schedules
 - No extra Python packages and no internet access needed
 
 ## Installation
 
-### HACS (custom repository)
+### Option A: HACS (recommended)
+
+Use the [one-tap buttons](#install-in-one-tap) above, or add it by hand:
 
 1. HACS → three-dot menu → **Custom repositories**
-2. Add `https://github.com/YOUR-USERNAME/ha-roomtone` with category **Integration**
-3. Open **Roomtone** in HACS, tap **Download**
+2. Add `https://github.com/raul811/Roomtone` with category **Integration**
+3. Open **Roomtone** in HACS and tap **Download**
 4. **Restart Home Assistant**
+5. Settings → Devices & services → **Add integration** → **Roomtone**
 
-### Manual
+### Option B: Manual
 
-1. Download this repository
-2. Copy `custom_components/roomtone` into your Home Assistant `config/custom_components/` folder
+1. Download this repository (Code → Download ZIP)
+2. Copy the `custom_components/roomtone` folder into your Home Assistant `config/custom_components/` folder
 3. **Restart Home Assistant**
+4. Settings → Devices & services → **Add integration** → **Roomtone**
 
 ```
 config/custom_components/roomtone/
@@ -81,14 +106,10 @@ config/custom_components/roomtone/
 └── www/roomtone-card.js
 ```
 
-### Upgrading from Volume Scheduler
-
-Roomtone has a new domain, so it installs as a separate integration and does not import old schedules. Remove the old **Volume Scheduler** integration and its `custom_components/volume_scheduler` folder, install Roomtone, then recreate your schedules.
-
 ## Quick start
 
-1. Settings → Devices & services → **Add integration** → **Roomtone** → Submit
-2. Open the integration and tap **Configure**
+1. Add the integration (see above)
+2. Open **Roomtone** in Devices & services and tap **Configure**
 3. Choose what to set up:
 
 | Menu | What it does |
@@ -117,8 +138,8 @@ One schedule = one time + one action + a set of days. To use different volumes a
 
 | Name | Time | Days | Action |
 |---|---|---|---|
-| Weekday morning | 07:00 | Mon-Fri | Volume 25% |
-| Weekend morning | 09:00 | Sat, Sun | Volume 35% |
+| Weekday morning | 07:00 | Weekdays | Volume 25% |
+| Weekend morning | 09:00 | Weekend | Volume 35% |
 | Daytime | 12:00 | Every day | Volume 45% |
 | Evening | 18:00 | Every day | Volume 55% |
 | Night | 22:00 | Sun-Thu | Volume 15% |
@@ -149,9 +170,9 @@ Example schedules:
 
 | Name | Time | Days | Setup |
 |---|---|---|---|
-| Wake-up radio | 07:00 | Mon-Fri | Radio *BBC Radio 2* in the kitchen, 25%, auto-stop after 90 min |
-| Weekend chill | 09:30 | Sat, Sun | Random pick from *Chill Morning*, *Coffee Jazz*, *Acoustic*, 30% |
-| Dinner music | 18:30 | Every day | Playlist *Dinner Jazz* downstairs, 40%, skip if already playing |
+| Wake-up radio | 07:00 | Weekdays | Radio *BBC Radio 2* in the kitchen, auto-stop after 90 min |
+| Weekend chill | 09:30 | Weekend | Random pick from *Chill Morning*, *Coffee Jazz*, *Acoustic*, volume 30% |
+| Dinner music | 18:30 | Every day | Playlist *Dinner Jazz* downstairs, skip if already playing |
 | Music off | 23:00 | Every day | Stop playback |
 
 ## Quiet hours (volume caps)
@@ -206,27 +227,17 @@ All entities are grouped under one **Roomtone** device (Settings → Devices & s
 | `switch.media_<name>` | Enable or disable a **media** schedule that plays music (shown as "Media <name>") |
 | `switch.stop_<name>` | Enable or disable a stop-playback schedule |
 | `switch.roomtone_quiet_hours_<name>` | Enable or disable a quiet-hours rule |
-| `button.volume_<name>_run_now` | Press to set the volume now (**disabled by default**) |
-| `button.media_<name>_run_now` | Press to start the music now (**disabled by default**) |
-| `button.stop_<name>_run_now` | Press to stop playback now (**disabled by default**) |
-
-### Run-now buttons
-
-Every schedule also has a **run now** button that does its action immediately (set the volume, play the media, or stop), ignoring the time and days. To keep your entity list tidy, these buttons are **disabled by default**. Enable the ones you want: Settings → Devices & services → Roomtone → Roomtone device → *entities not shown* → pick the button → gear icon → **Enable**. Enabled buttons can be added to any dashboard or used in automations (`button.press`).
-
 | `button.volume_<name>_run` | Press to set the volume now (volume schedule) |
 | `button.media_<name>_run` | Press to start the music now (media schedule) |
 | `button.stop_<name>_run` | Press to stop playback now (stop schedule) |
 
-Disabling a schedule pauses it without deleting it, handy for holidays.
+Disabling a schedule's switch pauses it without deleting it, handy for holidays. The prefix comes from the schedule's action when the entity is first created. If you later change a schedule's action, its display name updates but the entity ID stays the same; rename the entity ID in the entity settings if you want them to match.
 
 ### Run buttons (disabled by default)
 
-Every schedule also has a **run button** that does its action immediately when pressed: set the volume, start the music, or stop playback. It ignores the schedule's time and days, and works even if the schedule's switch is off.
+Every schedule has a **run button** that does its action immediately when pressed: set the volume, start the music, or stop playback. It ignores the schedule's time and days, and works even if the schedule's switch is off.
 
-The buttons are **disabled by default** so they don't clutter your entity list. To use one: Settings → Devices & services → Roomtone → the Roomtone device → **entities not shown** (or *disabled entities*) → open the button → **Enable** (cog icon) → wait about 30 seconds or reload the integration. Then add it to dashboards, scripts or automations like any other button.
-
-The prefix comes from the schedule's action when the entity is first created. If you later change a schedule's action, its display name updates but the entity ID stays the same; rename the entity ID in the entity settings if you want them to match.
+The buttons are **disabled by default** so they don't clutter your entity list. To use one: Settings → Devices & services → Roomtone → the Roomtone device → **entities not shown** → open the button → **Enable** (cog icon) → wait about 30 seconds or reload the integration. Then add it to dashboards, scripts or automations like any other button.
 
 ## Services and automations
 
@@ -267,6 +278,7 @@ data:
 
 ## Troubleshooting
 
+- **The install button does nothing:** HACS must be installed, and My Home Assistant needs your instance address set at [my.home-assistant.io](https://my.home-assistant.io). Otherwise use the manual steps.
 - **Integration not found:** restart Home Assistant and check the folder is exactly `custom_components/roomtone`.
 - **Card not found:** hard-refresh the browser or clear the app cache.
 - **Music does not start:** check Music Assistant is set up, the target is a Music Assistant player, and the name or URI is right. Test it in Developer tools → Actions with `music_assistant.play_media`.
@@ -282,7 +294,7 @@ logger:
 
 ## Contributing
 
-Issues and pull requests are welcome.
+Issues and pull requests are welcome at [github.com/raul811/Roomtone](https://github.com/raul811/Roomtone/issues).
 
 ## License
 

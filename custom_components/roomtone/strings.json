@@ -1,0 +1,197 @@
+{
+  "title": "Roomtone",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Roomtone",
+        "description": "Set up Roomtone. You will add schedules, quiet hours and night mode afterwards via Configure."
+      }
+    },
+    "abort": {
+      "already_configured": "Already set up"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Roomtone",
+        "menu_options": {
+          "schedules": "Schedules (volume and music)",
+          "quiet_hours": "Quiet hours (volume caps)",
+          "night_mode": "Night mode settings"
+        }
+      },
+      "schedules": {
+        "title": "Schedules",
+        "menu_options": {
+          "add": "Add schedule",
+          "edit": "Edit schedule",
+          "delete": "Delete schedule"
+        }
+      },
+      "add": {
+        "title": "Add schedule",
+        "data": {
+          "name": "Name",
+          "entities": "Media players or groups",
+          "time": "Time",
+          "days_preset": "Days (quick select)",
+          "action": "What to do",
+          "volume": "Volume (for 'Set volume only'; for 'Play' it is used only if you tick the option on the next screen)",
+          "fade": "Fade time (seconds, volume-only)"
+        }
+      },
+      "edit": {
+        "title": "Choose schedule",
+        "data": {
+          "id": "Schedule"
+        }
+      },
+      "edit_form": {
+        "title": "Edit schedule",
+        "data": {
+          "name": "Name",
+          "entities": "Media players or groups",
+          "time": "Time",
+          "days_preset": "Days (quick select)",
+          "action": "What to do",
+          "volume": "Volume (for 'Set volume only'; for 'Play' it is used only if you tick the option on the next screen)",
+          "fade": "Fade time (seconds, volume-only)"
+        }
+      },
+      "media": {
+        "title": "Music Assistant media",
+        "description": "Add one or more playlists, radio stations or URIs (e.g. library://playlist/3). Tip: add several and switch on Random pick to get a different one each time.",
+        "data": {
+          "set_volume_on_play": "Also set the volume before playing (uses the volume from the previous screen). Leave off to keep the current volume.",
+          "media_ids": "Playlists / radio / media (name or URI)",
+          "random_pick": "Random pick (choose one from the list each time)",
+          "media_type": "Media type",
+          "enqueue": "Queue mode",
+          "radio_mode": "Radio mode (fill with similar tracks)",
+          "shuffle": "Shuffle",
+          "skip_if_playing": "Skip players that are already playing",
+          "stop_after": "Auto-stop after (minutes, 0 = never)"
+        }
+      },
+      "delete": {
+        "title": "Delete schedule",
+        "data": {
+          "id": "Schedule"
+        }
+      },
+      "quiet_hours": {
+        "title": "Quiet hours",
+        "menu_options": {
+          "add_cap": "Add quiet hours",
+          "edit_cap": "Edit quiet hours",
+          "delete_cap": "Delete quiet hours"
+        }
+      },
+      "add_cap": {
+        "title": "Add quiet hours",
+        "description": "The volume of these players can never go above the maximum during this window.",
+        "data": {
+          "name": "Name",
+          "entities": "Media players (empty = all players)",
+          "start": "Starts at",
+          "end": "Ends at",
+          "max_volume": "Maximum volume"
+        }
+      },
+      "edit_cap": {
+        "title": "Choose quiet hours",
+        "data": {
+          "id": "Quiet hours"
+        }
+      },
+      "edit_cap_form": {
+        "title": "Edit quiet hours",
+        "data": {
+          "name": "Name",
+          "entities": "Media players (empty = all players)",
+          "start": "Starts at",
+          "end": "Ends at",
+          "max_volume": "Maximum volume"
+        }
+      },
+      "delete_cap": {
+        "title": "Delete quiet hours",
+        "data": {
+          "id": "Quiet hours"
+        }
+      },
+      "night_mode": {
+        "title": "Night mode",
+        "description": "Turning night mode on lowers these players to the night volume and keeps them below it until you turn it off.",
+        "data": {
+          "volume": "Night volume",
+          "entities": "Media players (empty = all players)",
+          "restore": "Restore previous volumes when switched off"
+        }
+      },
+      "days": {
+        "title": "Choose days",
+        "description": "Tick the days this schedule runs on.",
+        "data": {
+          "days": "Days"
+        }
+      }
+    },
+    "error": {
+      "volume_required": "Set a volume for a volume-only schedule.",
+      "media_required": "Add at least one playlist, radio station or URI.",
+      "days_required": "Choose at least one day."
+    },
+    "abort": {
+      "nothing_yet": "Nothing to choose yet."
+    }
+  },
+  "selector": {
+    "days": {
+      "options": {
+        "mon": "Monday",
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday",
+        "sat": "Saturday",
+        "sun": "Sunday"
+      }
+    },
+    "action": {
+      "options": {
+        "volume": "Set volume only",
+        "play": "Play playlist / radio (Music Assistant)",
+        "stop": "Stop playback"
+      }
+    },
+    "media_type": {
+      "options": {
+        "auto": "Auto-detect",
+        "playlist": "Playlist",
+        "radio": "Radio station",
+        "album": "Album",
+        "track": "Track",
+        "artist": "Artist"
+      }
+    },
+    "enqueue": {
+      "options": {
+        "replace": "Replace queue and play",
+        "play": "Play now",
+        "next": "Play next",
+        "replace_next": "Replace upcoming",
+        "add": "Add to queue"
+      }
+    },
+    "days_preset": {
+      "options": {
+        "every_day": "Every day",
+        "weekdays": "Weekdays (Mon-Fri)",
+        "weekend": "Weekend (Sat-Sun)",
+        "custom": "Pick days one by one"
+      }
+    }
+  }
+}

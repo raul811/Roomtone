@@ -1,0 +1,21 @@
+{
+  "domain": "roomtone",
+  "name": "Roomtone",
+  "version": "2.2.1",
+  "documentation": "https://github.com/YOUR-USERNAME/ha-roomtone",
+  "issue_tracker": "https://github.com/YOUR-USERNAME/ha-roomtone/issues",
+  "codeowners": [
+    "@YOUR-USERNAME"
+  ],
+  "config_flow": true,
+  "iot_class": "calculated",
+  "requirements": [],
+  "dependencies": [
+    "media_player",
+    "http",
+    "frontend"
+  ],
+  "after_dependencies": [
+    "music_assistant"
+  ]
+}

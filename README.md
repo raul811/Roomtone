@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://hacs.xyz"><img alt="HACS Custom" src="https://img.shields.io/badge/HACS-Custom-orange.svg"></a>
+  <img alt="Marketplace / HACS" src="https://img.shields.io/badge/Marketplace%20%2F%20HACS-custom%20repository-orange.svg">
   <img alt="Home Assistant" src="https://img.shields.io/badge/Home%20Assistant-2024.11%2B-blue.svg">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green.svg">
 </p>
@@ -15,6 +15,9 @@ Roomtone sets the volume of your media players on a schedule, starts **playlists
 ## Install in one tap
 
 <div align="center">
+  <a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=raul811&repository=Roomtone&category=integration">
+    <img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="Open in the Marketplace">
+  </a>
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=raul811&repository=Roomtone&category=integration">
     <img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open in HACS">
   </a>
@@ -23,11 +26,11 @@ Roomtone sets the volume of your media players on a schedule, starts **playlists
   </a>
 </div>
 
-1. Tap **Open in HACS**. It adds the Roomtone repository to HACS on your Home Assistant, ready to download.
-2. In HACS tap **Download**, then **restart Home Assistant**.
+1. Tap **Open in the Marketplace** (Home Assistant **2026.11 or newer**) or **Open in HACS** (Home Assistant 2026.10 or older). It opens Roomtone in your Home Assistant, and offers to add the repository first if it isn't known yet.
+2. Tap **Download**, then **restart Home Assistant**.
 3. Tap **Add Integration** to start the Roomtone setup.
 
-> The buttons use [My Home Assistant](https://my.home-assistant.io). The first time, you enter the address of your Home Assistant (for example `http://homeassistant.local:8123`). HACS must already be installed. If a button does not work, use the manual steps in [Installation](#installation).
+> The buttons use [My Home Assistant](https://my.home-assistant.io). The first time, you enter the address of your Home Assistant (for example `http://homeassistant.local:8123`). On 2026.11 and newer, the HACS button also opens the Marketplace. If a button does not work, use the manual steps in [Installation](#installation).
 
 ## Contents
 
@@ -66,22 +69,34 @@ Roomtone sets the volume of your media players on a schedule, starts **playlists
 ## Requirements
 
 - Home Assistant **2024.11.0** or newer
-- [HACS](https://hacs.xyz) (for the one-tap install; manual install works without it)
+- The **Marketplace** (built into Home Assistant 2026.11 and newer) or [HACS](https://hacs.xyz) (Home Assistant 2026.10 and older). Manual install works without either
 - At least one `media_player` entity that supports volume control (Sonos, Google Cast, Music Assistant players, AV receivers, etc.)
 - The **[Music Assistant](https://www.home-assistant.io/integrations/music_assistant/)** integration, only for playback schedules
 - No extra Python packages and no internet access needed
 
 ## Installation
 
-### Option A: HACS (recommended)
+### Option A: Marketplace (Home Assistant 2026.11 or newer)
 
 Use the [one-tap buttons](#install-in-one-tap) above, or add it by hand:
+
+1. Settings → **Marketplace**
+2. Use **Add from link** (or the custom repository option in the menu) and enter `https://github.com/raul811/Roomtone`, category **Integration**
+3. Open **Roomtone** and tap **Download**
+4. **Restart Home Assistant**
+5. Settings → Devices & services → **Add integration** → **Roomtone**
+
+The menu wording can differ slightly between Home Assistant versions.
+
+### Option A2: HACS (Home Assistant 2026.10 or older)
 
 1. HACS → three-dot menu → **Custom repositories**
 2. Add `https://github.com/raul811/Roomtone` with category **Integration**
 3. Open **Roomtone** in HACS and tap **Download**
 4. **Restart Home Assistant**
 5. Settings → Devices & services → **Add integration** → **Roomtone**
+
+If you update Home Assistant to 2026.11, the Marketplace takes over from HACS and keeps your installed repositories, custom repositories and updates.
 
 ### Option B: Manual
 
@@ -278,7 +293,8 @@ data:
 
 ## Troubleshooting
 
-- **The install button does nothing:** HACS must be installed, and My Home Assistant needs your instance address set at [my.home-assistant.io](https://my.home-assistant.io). Otherwise use the manual steps.
+- **The install button does nothing:** My Home Assistant needs your instance address set at [my.home-assistant.io](https://my.home-assistant.io). On Home Assistant 2026.10 or older, HACS must also be installed. Otherwise add the repository by hand or use the manual steps.
+- **Update does not show up:** make sure the repository has a new release. The Marketplace and HACS install from releases.
 - **Integration not found:** restart Home Assistant and check the folder is exactly `custom_components/roomtone`.
 - **Card not found:** hard-refresh the browser or clear the app cache.
 - **Music does not start:** check Music Assistant is set up, the target is a Music Assistant player, and the name or URI is right. Test it in Developer tools → Actions with `music_assistant.play_media`.

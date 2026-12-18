@@ -61,9 +61,11 @@
       },
       "media": {
         "title": "Music Assistant media",
-        "description": "Add one or more playlists, radio stations or URIs (e.g. library://playlist/3). Tip: add several and switch on Random pick to get a different one each time.",
+        "description": "Add one or more playlists, radio stations or URIs (e.g. library://playlist/3). Tip: add several and switch on Random pick. With Fade in, the volume rises from the starting volume to the schedule's volume (or the player's current volume if you did not set one). For alarms the fade-in is the wake-up ramp.",
         "data": {
-          "set_volume_on_play": "Also set the volume before playing (uses the volume from the previous screen). Leave off to keep the current volume.",
+          "set_volume_on_play": "Also set the volume before playing (uses the volume from the previous screen; alarms always do). Leave off to keep the current volume.",
+          "fade_in": "Fade in: start quietly and ramp up over this many seconds (0 = off)",
+          "fade_start": "Fade-in starting volume",
           "media_ids": "Playlists / radio / media (name or URI)",
           "random_pick": "Random pick (choose one from the list each time)",
           "media_type": "Media type",
@@ -136,6 +138,13 @@
         "data": {
           "days": "Days"
         }
+      },
+      "alarm": {
+        "title": "Alarm clock",
+        "description": "While the alarm rings you can snooze it with the snooze button (or the dashboard card). The music stops and starts again after the snooze time.",
+        "data": {
+          "snooze_minutes": "Snooze time (minutes)"
+        }
       }
     },
     "error": {
@@ -163,7 +172,8 @@
       "options": {
         "volume": "Set volume only",
         "play": "Play playlist / radio (Music Assistant)",
-        "stop": "Stop playback"
+        "stop": "Stop playback",
+        "alarm": "Alarm clock (music that gets louder, with snooze)"
       }
     },
     "media_type": {

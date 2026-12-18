@@ -40,7 +40,8 @@ DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]  # matches datetime.wee
 ACTION_VOLUME = "volume"
 ACTION_PLAY = "play"
 ACTION_STOP = "stop"
-ACTIONS = [ACTION_VOLUME, ACTION_PLAY, ACTION_STOP]
+ACTION_ALARM = "alarm"
+ACTIONS = [ACTION_VOLUME, ACTION_PLAY, ACTION_ALARM, ACTION_STOP]
 MEDIA_TYPES = ["auto", "playlist", "radio", "album", "track", "artist"]
 ENQUEUE_MODES = ["replace", "play", "next", "replace_next", "add"]
 
@@ -62,4 +63,11 @@ DAY_PRESETS = {
 }
 DAYS_PRESET_OPTIONS = ["every_day", "weekdays", "weekend", "custom"]
 
-ACTION_PREFIX = {ACTION_VOLUME: "Volume", ACTION_PLAY: "Media", ACTION_STOP: "Stop"}
+ACTION_PREFIX = {ACTION_VOLUME: "Volume", ACTION_PLAY: "Media", ACTION_ALARM: "Alarm", ACTION_STOP: "Stop"}
+
+CONF_FADE_IN = "fade_in"        # seconds to ramp up to the target volume (0 = off)
+CONF_FADE_START = "fade_start"  # starting volume in percent for the ramp
+CONF_SNOOZE = "snooze_minutes"
+
+SERVICE_SNOOZE = "snooze_alarm"
+SERVICE_DISMISS = "dismiss_alarm"

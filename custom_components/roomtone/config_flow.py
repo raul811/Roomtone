@@ -10,10 +10,11 @@ from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
 from homeassistant.helpers import selector
 
 from .const import (
-    ACTION_PLAY, ACTION_STOP, ACTION_VOLUME, ACTIONS, CONF_ACTION, CONF_CAPS, CONF_DAYS, CONF_DAYS_PRESET, CONF_ENABLED,
-    CONF_ENQUEUE, CONF_END, CONF_ENTITIES, CONF_FADE, CONF_ID, CONF_MAX_VOLUME, CONF_MEDIA_ID,
+    ACTION_ALARM, ACTION_PLAY, ACTION_STOP, ACTION_VOLUME, ACTIONS, CONF_ACTION, CONF_CAPS, CONF_DAYS, CONF_DAYS_PRESET, CONF_ENABLED,
+    CONF_ENQUEUE, CONF_END, CONF_ENTITIES, CONF_FADE, CONF_FADE_IN, CONF_FADE_START, CONF_ID, CONF_MAX_VOLUME, CONF_MEDIA_ID,
     CONF_MEDIA_IDS, CONF_MEDIA_TYPE, CONF_NAME, CONF_NIGHT, CONF_RADIO_MODE, CONF_RANDOM,
-    CONF_RESTORE, CONF_SCHEDULES, CONF_SET_VOLUME, CONF_SHUFFLE, CONF_SKIP_PLAYING, CONF_START, CONF_STOP_AFTER,
+    CONF_RESTORE, CONF_SCHEDULES, CONF_SET_VOLUME, CONF_SHUFFLE, CONF_SKIP_PLAYING, CONF_SNOOZE,
+    CONF_START, CONF_STOP_AFTER,
     CONF_TIME, CONF_VOLUME, DAY_PRESETS, DAYS, DAYS_PRESET_OPTIONS, DOMAIN, ENQUEUE_MODES,
     MEDIA_TYPES, NIGHT_DEFAULTS,
 )
@@ -95,9 +96,15 @@ def _schedule_schema(d: dict | None = None) -> vol.Schema:
 
 def _media_schema(d: dict | None = None) -> vol.Schema:
     d = d or {}
+    alarm = d.get(CONF_ACTION) == ACTION_ALARM
     return vol.Schema(
         {
             vol.Required(CONF_SET_VOLUME, default=d.get(CONF_SET_VOLUME, False)): selector.BooleanSelector(),
+            vol.Required(CONF_FADE_IN, default=d.get(CONF_FADE_IN, 120 if alarm else 0)): selector.NumberSelector(
+                selector.NumberSelectorConfig(min=0, max=3600, step=1, unit_of_measurement="s",
+                                              mode=selector.NumberSelectorMode.BOX)
+            ),
+            vol.Required(CONF_FADE_START, default=d.get(CONF_FADE_START, 5)): _percent(),
             vol.Required(CONF_MEDIA_IDS, default=media_ids_of(d)): selector.TextSelector(
                 selector.TextSelectorConfig(multiple=True)
             ),
@@ -107,8 +114,20 @@ def _media_schema(d: dict | None = None) -> vol.Schema:
             vol.Required(CONF_RADIO_MODE, default=d.get(CONF_RADIO_MODE, False)): selector.BooleanSelector(),
             vol.Required(CONF_SHUFFLE, default=d.get(CONF_SHUFFLE, False)): selector.BooleanSelector(),
             vol.Required(CONF_SKIP_PLAYING, default=d.get(CONF_SKIP_PLAYING, True)): selector.BooleanSelector(),
-            vol.Required(CONF_STOP_AFTER, default=d.get(CONF_STOP_AFTER, 0)): selector.NumberSelector(
+            vol.Required(CONF_STOP_AFTER, default=d.get(CONF_STOP_AFTER, 30 if alarm else 0)): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=0, max=720, step=1, unit_of_measurement="min",
+                                              mode=selector.NumberSelectorMode.BOX)
+            ),
+        }
+    )
+
+
+def _alarm_schema(d: dict | None = None) -> vol.Schema:
+    d = d or {}
+    return vol.Schema(
+        {
+            vol.Required(CONF_SNOOZE, default=d.get(CONF_SNOOZE, 9)): selector.NumberSelector(
+                selector.NumberSelectorConfig(min=1, max=120, step=1, unit_of_measurement="min",
                                               mode=selector.NumberSelectorMode.BOX)
             ),
         }
@@ -223,7 +242,7 @@ class RoomtoneOptionsFlow(OptionsFlow):
         )
 
     async def _after_days(self):
-        if self._pending.get(CONF_ACTION) == ACTION_PLAY:
+        if self._pending.get(CONF_ACTION) in (ACTION_PLAY, ACTION_ALARM):
             return await self.async_step_media()
         return self._commit(CONF_SCHEDULES)
 
@@ -232,20 +251,37 @@ class RoomtoneOptionsFlow(OptionsFlow):
 
     async def async_step_media(self, user_input=None):
         errors: dict[str, str] = {}
+        is_alarm = self._pending.get(CONF_ACTION) == ACTION_ALARM
         if user_input is not None:
             ids = [i.strip() for i in user_input[CONF_MEDIA_IDS] if i.strip()]
             if not ids:
                 errors[CONF_MEDIA_IDS] = "media_required"
             else:
                 self._pending = {k: v for k, v in self._pending.items() if k != CONF_MEDIA_ID}
-                self._pending.update({**user_input, CONF_MEDIA_IDS: ids, CONF_STOP_AFTER: int(user_input[CONF_STOP_AFTER])})
-                if not user_input[CONF_SET_VOLUME]:
+                self._pending.update(
+                    {
+                        **user_input,
+                        CONF_MEDIA_IDS: ids,
+                        CONF_STOP_AFTER: int(user_input[CONF_STOP_AFTER]),
+                        CONF_FADE_IN: int(user_input[CONF_FADE_IN]),
+                        CONF_FADE_START: float(user_input[CONF_FADE_START]),
+                    }
+                )
+                if not user_input[CONF_SET_VOLUME] and not is_alarm:
                     self._pending.pop(CONF_VOLUME, None)  # keep the player's current volume
+                if is_alarm:
+                    return await self.async_step_alarm()
                 return self._commit(CONF_SCHEDULES)
         orig = self._orig
         default_set = orig.get(CONF_SET_VOLUME, bool(orig.get(CONF_VOLUME))) if orig else False
         d = {**self._pending, CONF_SET_VOLUME: default_set, **(user_input or {})}
         return self.async_show_form(step_id="media", data_schema=_media_schema(d), errors=errors)
+
+    async def async_step_alarm(self, user_input=None):
+        if user_input is not None:
+            self._pending[CONF_SNOOZE] = int(user_input[CONF_SNOOZE])
+            return self._commit(CONF_SCHEDULES)
+        return self.async_show_form(step_id="alarm", data_schema=_alarm_schema(self._pending))
 
     async def async_step_edit(self, user_input=None):
         if user_input is None:

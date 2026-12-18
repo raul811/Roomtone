@@ -15,14 +15,15 @@ from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.helpers import config_validation as cv
 
 from .const import (
-    CONF_NAME, CONF_SCHEDULES, DOMAIN, SERVICE_NIGHT_MODE, SERVICE_RUN_SCHEDULE, SERVICE_SET_VOLUME,
+    CONF_NAME, CONF_SCHEDULES, DOMAIN, SERVICE_DISMISS, SERVICE_NIGHT_MODE, SERVICE_RUN_SCHEDULE,
+    SERVICE_SET_VOLUME, SERVICE_SNOOZE,
 )
 from .manager import Roomtone
 
 _LOGGER = logging.getLogger(__name__)
-PLATFORMS = ["switch", "button"]
+PLATFORMS = ["switch", "button", "sensor"]
 CARD_URL = f"/{DOMAIN}_static/roomtone-card.js"
-CARD_VERSION = "1.0.0"
+CARD_VERSION = "2.4.1"
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 SET_VOLUME_SCHEMA = vol.Schema(
@@ -34,6 +35,7 @@ SET_VOLUME_SCHEMA = vol.Schema(
 )
 RUN_SCHEDULE_SCHEMA = vol.Schema({vol.Required("name"): cv.string})
 NIGHT_SCHEMA = vol.Schema({vol.Required("enabled"): cv.boolean})
+ALARM_SCHEMA = vol.Schema({vol.Required("name"): cv.string})
 
 
 def _manager(hass: HomeAssistant) -> Roomtone | None:
@@ -49,13 +51,23 @@ def _register_services(hass: HomeAssistant) -> None:
             await mgr.async_apply_volume(call.data[ATTR_ENTITY_ID], call.data["volume"], call.data["fade"])
 
     async def handle_run(call: ServiceCall) -> None:
-        wanted = call.data["name"].lower()
         for mgr in hass.data.get(DOMAIN, {}).values():
-            for s in mgr.entry.options.get(CONF_SCHEDULES, []):
-                if s[CONF_NAME].lower() == wanted:
-                    await mgr.async_run_schedule(s)
-                    return
+            if (sched := mgr.schedule_by_name(call.data["name"])) is not None:
+                await mgr.async_run_schedule(sched, "manual")
+                return
         _LOGGER.warning("No schedule named %s", call.data["name"])
+
+    async def handle_snooze(call: ServiceCall) -> None:
+        for mgr in hass.data.get(DOMAIN, {}).values():
+            if (sched := mgr.schedule_by_name(call.data["name"])) is not None:
+                await mgr.async_snooze(sched["id"])
+                return
+
+    async def handle_dismiss(call: ServiceCall) -> None:
+        for mgr in hass.data.get(DOMAIN, {}).values():
+            if (sched := mgr.schedule_by_name(call.data["name"])) is not None:
+                await mgr.async_dismiss(sched["id"])
+                return
 
     async def handle_night(call: ServiceCall) -> None:
         if mgr := _manager(hass):
@@ -64,6 +76,8 @@ def _register_services(hass: HomeAssistant) -> None:
     hass.services.async_register(DOMAIN, SERVICE_SET_VOLUME, handle_set, schema=SET_VOLUME_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_RUN_SCHEDULE, handle_run, schema=RUN_SCHEDULE_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_NIGHT_MODE, handle_night, schema=NIGHT_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_SNOOZE, handle_snooze, schema=ALARM_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_DISMISS, handle_dismiss, schema=ALARM_SCHEMA)
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
